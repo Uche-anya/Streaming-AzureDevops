@@ -1,0 +1,22 @@
+# Local helper stack.
+#
+# Airflow is NOT defined here — it is run via the Astronomer Astro CLI:
+#     astro dev start      # spins up the full Airflow stack from ./Dockerfile
+#     astro dev stop
+#
+# This compose file only provides the standalone *ingestion service*, so you can
+# run the API -> bronze -> silver -> gold flow once, without Airflow:
+#     docker compose run --rm ingestion
+#
+# It is handy for quick demos and is also the image built/validated in CI.
+
+services:
+  ingestion:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.ingestion
+    image: streaming-pipeline/ingestion:latest
+    environment:
+      PIPELINE_STORAGE_ROOT: /app/storage
+    volumes:
+      - ./storage:/app/storage

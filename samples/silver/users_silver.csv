@@ -1,0 +1,11 @@
+user_id,first_name,last_name,gender,email,country,city,registered_date,age,ingest_ts
+1c3f9e2a-0b11-4a77-9f01-aa01ada00001,Ada,Lovelace,female,ada.lovelace@example.com,United Kingdom,London,2021-05-01,36,2026-06-13T12:00:00.412Z
+2d4a0b13-1c22-4b88-8e12-bb02alan00002,Alan,Turing,male,alan.turing@example.com,United Kingdom,Maida Vale,2022-06-15,41,2026-06-13T12:00:00.412Z
+3e5b1c24-2d33-4c99-7f23-cc03grace0003,Grace,Hopper,female,grace.hopper@example.com,United States,Denver,2020-03-10,52,2026-06-13T12:00:00.412Z
+4f6c2d35-3e44-4daa-6034-dd04dennis004,Dennis,Ritchie,male,dennis.ritchie@example.com,United States,Austin,2023-01-22,48,2026-06-13T12:00:00.412Z
+5a7d3e46-4f55-4ebb-5145-ee05konrad005,Konrad,Zuse,male,konrad.zuse@example.com,Germany,Berlin,2021-11-05,39,2026-06-13T12:00:00.412Z
+6b8e4f57-5a66-4fcc-4256-ff06marie0006,Marie,Curie,female,marie.curie@example.com,France,Paris,2022-06-15,44,2026-06-13T12:00:01.926Z
+7c9f5a68-6b77-40dd-3367-aa07james0007,James,Gosling,male,james.gosling@example.com,Canada,Toronto,2020-03-10,58,2026-06-13T12:00:01.926Z
+8daf6b79-7c88-41ee-2278-bb08radia0008,Radia,Perlman,female,radia.perlman@example.com,Australia,Sydney,2023-01-22,49,2026-06-13T12:00:01.926Z
+9eba7c8a-8d99-42ff-1189-cc09vint00009,Vint,Cerf,male,vint.cerf@example.com,India,Mumbai,2021-05-01,47,2026-06-13T12:00:01.926Z
+afcb8d9b-9eaa-4300-0090-dd10barbara10,Barbara,Liskov,female,barbara.liskov@example.com,Germany,Munich,2022-06-15,55,2026-06-13T12:00:01.926Z

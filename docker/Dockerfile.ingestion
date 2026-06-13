@@ -1,0 +1,30 @@
+# Ingestion service image — runs the API -> bronze -> silver -> gold flow.
+FROM python:3.11-slim
+
+# Avoid Python writing .pyc files and buffering stdout (better container logs).
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+# Install only the runtime deps the ingestion/transform code needs (lighter than
+# the full Airflow image). We strip Airflow + dev tools from requirements here.
+COPY requirements.txt .
+RUN pip install --no-cache-dir \
+        requests==2.31.0 \
+        pandas==2.2.2 \
+        pyarrow==16.1.0
+
+# Copy source
+COPY utils/ ./utils/
+COPY ingestion/ ./ingestion/
+COPY transformations/ ./transformations/
+
+# Storage root inside the container (mounted as a volume in docker-compose).
+ENV PIPELINE_STORAGE_ROOT=/app/storage
+RUN mkdir -p /app/storage/bronze /app/storage/silver /app/storage/gold
+
+# Default: run one full end-to-end cycle. Override the command to run a single
+# stage, e.g. `docker run ingestion python -m transformations.gold`.
+CMD ["sh", "-c", "python -m ingestion.ingest && python -m transformations.silver && python -m transformations.gold"]

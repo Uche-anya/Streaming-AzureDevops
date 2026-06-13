@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+test-results.xml
+
+# Data lake outputs (keep the folders, ignore generated data)
+storage/bronze/*
+storage/silver/*
+storage/gold/*
+!storage/**/.gitkeep
+
+# Astro / Airflow local artifacts
+.astro/.env
+airflow_settings.yaml
+logs/
+airflow.db
+airflow.cfg
+webserver_config.py
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Terraform
+infra/.terraform/
+infra/*.tfstate*

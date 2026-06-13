@@ -1,0 +1,100 @@
+# Azure DevOps — Continuous Integration pipeline
+# Runs on every commit to main and on pull requests.
+# Stages: Lint -> Test -> Build (Astro image + ingestion image).
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    exclude:
+      - README.md
+      - docs/**
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  pythonVersion: "3.11"
+
+stages:
+  # ---------------------------------------------------------------------------
+  - stage: Lint
+    displayName: "Lint (black + flake8)"
+    jobs:
+      - job: lint
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: $(pythonVersion)
+          - script: |
+              python -m pip install --upgrade pip
+              pip install black==24.4.2 flake8==7.1.0
+            displayName: "Install lint tools"
+          - script: black --check .
+            displayName: "black --check"
+          - script: flake8 .
+            displayName: "flake8"
+
+  # ---------------------------------------------------------------------------
+  - stage: Test
+    displayName: "Unit tests (pytest)"
+    dependsOn: Lint
+    jobs:
+      - job: test
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: $(pythonVersion)
+          - script: |
+              python -m pip install --upgrade pip
+              pip install -r requirements-dev.txt
+            displayName: "Install dependencies"
+          - script: pytest -q --junitxml=test-results.xml
+            displayName: "Run pytest"
+          - task: PublishTestResults@2
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFiles: test-results.xml
+              testRunTitle: "Pipeline unit tests"
+
+  # ---------------------------------------------------------------------------
+  - stage: Build
+    displayName: "Build container images"
+    dependsOn: Test
+    jobs:
+      - job: build_images
+        steps:
+          # Validate that the Astro Runtime image (Airflow) builds cleanly.
+          - task: Docker@2
+            displayName: "Build Astro/Airflow image"
+            inputs:
+              command: build
+              repository: streaming-pipeline/airflow
+              dockerfile: Dockerfile
+              tags: |
+                $(Build.BuildId)
+                latest
+
+          # Validate the standalone ingestion image.
+          - task: Docker@2
+            displayName: "Build ingestion image"
+            inputs:
+              command: build
+              repository: streaming-pipeline/ingestion
+              dockerfile: docker/Dockerfile.ingestion
+              tags: |
+                $(Build.BuildId)
+                latest
+
+          # Optional: validate the Astro project with the Astro CLI parse check.
+          - script: |
+              curl -sSL https://install.astronomer.io | sudo bash -s
+              astro dev parse
+            displayName: "astro dev parse (DAG integrity check)"
+            continueOnError: true

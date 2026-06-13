@@ -1,0 +1,83 @@
+# Azure DevOps — Continuous Deployment pipeline
+#
+# Deploys the Airflow project to an Astronomer (Astro) Deployment using the
+# Astro CLI. The actual `astro deploy` is shown for real use; if you don't have
+# an Astronomer org yet, the SIMULATED echo steps below document the exact flow
+# so the pipeline still runs end-to-end as a portfolio artifact.
+#
+# Real setup requires two pipeline secret variables:
+#   ASTRO_API_TOKEN     - a Workspace/Deployment API token from Astronomer
+#   ASTRO_DEPLOYMENT_ID - the target Astro Deployment ID
+#
+# Trigger after CI completes (configure a pipeline resource trigger), or run
+# manually.
+
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+# In a real environment, chain to the CI pipeline completing:
+# resources:
+#   pipelines:
+#     - pipeline: ci
+#       source: "CI Pipeline"
+#       trigger:
+#         branches: [ main ]
+
+stages:
+  - stage: DeployStaging
+    displayName: "Deploy to Astronomer (Staging)"
+    jobs:
+      - deployment: astro_deploy_staging
+        environment: staging
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - script: |
+                    echo "==> Installing the Astro CLI"
+                    curl -sSL https://install.astronomer.io | sudo bash -s
+                    astro version
+                  displayName: "Install Astro CLI"
+
+                - script: |
+                    echo "==> [SIMULATED] Deploying project to Astronomer"
+                    echo "    The real command (uncomment when ASTRO_* secrets are set):"
+                    echo ""
+                    echo "    export ASTRO_API_TOKEN=\$(ASTRO_API_TOKEN)"
+                    echo "    astro deploy \$(ASTRO_DEPLOYMENT_ID) --force"
+                    echo ""
+                    echo "    This builds ./Dockerfile, pushes it to the Astro registry,"
+                    echo "    and rolls out the new image + DAGs to the Deployment."
+                    echo "==> Deploy to STAGING complete"
+                  displayName: "astro deploy (simulated)"
+                  env:
+                    ASTRO_API_TOKEN: $(ASTRO_API_TOKEN)
+                    ASTRO_DEPLOYMENT_ID: $(ASTRO_DEPLOYMENT_ID)
+
+                # ---- Real deploy (uncomment to go live) -------------------
+                # - script: |
+                #     export ASTRO_API_TOKEN=$(ASTRO_API_TOKEN)
+                #     astro deploy $(ASTRO_DEPLOYMENT_ID) --force
+                #   displayName: "astro deploy"
+
+  - stage: DeployProd
+    displayName: "Promote to Production (manual approval)"
+    dependsOn: DeployStaging
+    condition: succeeded()
+    jobs:
+      - deployment: astro_deploy_prod
+        # Add a manual approval check on this 'production' environment in Azure DevOps.
+        environment: production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: |
+                    echo "==> [SIMULATED] Promoting build $(Build.BuildId) to PRODUCTION Astro Deployment"
+                    echo "    astro deploy \$(ASTRO_PROD_DEPLOYMENT_ID) --force"
+                    echo "==> Deploy to PRODUCTION complete "
+                  displayName: "astro deploy prod (simulated)"

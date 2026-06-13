@@ -1,0 +1,6 @@
+# Development / CI-only tooling (not shipped in the Astro Runtime image).
+-r requirements.txt
+
+pytest==8.2.2
+flake8==7.1.0
+black==24.4.2

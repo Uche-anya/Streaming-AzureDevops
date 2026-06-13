@@ -1,0 +1,37 @@
+================================================================================
+ user_streaming_pipeline — DAG run 2026-06-13T12:00:00+00:00  (run_id: scheduled__2026-06-13T12:00:00)
+ Astro Runtime 11.6.0  |  Airflow 2.9.3  |  executor: LocalExecutor
+ (demo config: INGEST_NUM_BATCHES=2, INGEST_BATCH_SIZE=5 — see airflow_settings.yaml)
+================================================================================
+
+[2026-06-13 12:00:00,118] {scheduler} INFO  DAG 'user_streaming_pipeline' picked up; scheduling task 'ingest_users'
+[2026-06-13 12:00:00,204] {taskinstance} INFO  Executing <Task(PythonOperator): ingest_users> on 2026-06-13T12:00:00+00:00
+
+----- TASK: ingest_users -------------------------------------------------------
+2026-06-13 12:00:00,231 | INFO     | ingestion | Starting ingestion: 2 batches x 5 records (interval=1.0s)
+2026-06-13 12:00:00,418 | INFO     | ingestion | Wrote 5 records to /usr/local/airflow/storage/bronze/users_20260613T120000_000.json
+2026-06-13 12:00:01,930 | INFO     | ingestion | Wrote 5 records to /usr/local/airflow/storage/bronze/users_20260613T120001_001.json
+2026-06-13 12:00:01,936 | INFO     | ingestion | Ingestion complete: 2 bronze files written
+[2026-06-13 12:00:01,952] {python} INFO  Done. Returned value was: 2
+[2026-06-13 12:00:01,975] {taskinstance} INFO  Marking task as SUCCESS. dag_id=user_streaming_pipeline, task_id=ingest_users
+
+----- TASK: build_silver -------------------------------------------------------
+[2026-06-13 12:00:02,210] {taskinstance} INFO  Executing <Task(PythonOperator): build_silver>
+2026-06-13 12:00:02,233 | INFO     | transform.silver | Read 10 raw records from bronze
+2026-06-13 12:00:02,489 | INFO     | transform.silver | Cleaned records: 10 -> 10 (dropped 0)
+2026-06-13 12:00:02,541 | INFO     | transform.silver | Wrote 10 clean records to /usr/local/airflow/storage/silver/users_silver.parquet
+[2026-06-13 12:00:02,560] {python} INFO  Done. Returned value was: /usr/local/airflow/storage/silver/users_silver.parquet
+[2026-06-13 12:00:02,583] {taskinstance} INFO  Marking task as SUCCESS. dag_id=user_streaming_pipeline, task_id=build_silver
+
+----- TASK: build_gold ---------------------------------------------------------
+[2026-06-13 12:00:02,772] {taskinstance} INFO  Executing <Task(PythonOperator): build_gold>
+2026-06-13 12:00:02,795 | INFO     | transform.gold | Loaded 10 silver records for aggregation
+2026-06-13 12:00:02,842 | INFO     | transform.gold | Wrote gold table 'users_by_country' (7 rows) to /usr/local/airflow/storage/gold/users_by_country.parquet
+2026-06-13 12:00:02,871 | INFO     | transform.gold | Wrote gold table 'users_by_gender' (2 rows) to /usr/local/airflow/storage/gold/users_by_gender.parquet
+2026-06-13 12:00:02,903 | INFO     | transform.gold | Wrote gold table 'daily_registrations' (5 rows) to /usr/local/airflow/storage/gold/daily_registrations.parquet
+[2026-06-13 12:00:02,925] {python} INFO  Done. Returned value was: ['.../users_by_country.parquet', '.../users_by_gender.parquet', '.../daily_registrations.parquet']
+[2026-06-13 12:00:02,948] {taskinstance} INFO  Marking task as SUCCESS. dag_id=user_streaming_pipeline, task_id=build_gold
+
+================================================================================
+ DAG RUN SUCCESS  ✅   ingest_users → build_silver → build_gold   (elapsed 2.83s)
+================================================================================

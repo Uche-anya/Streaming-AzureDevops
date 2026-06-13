@@ -1,0 +1,13 @@
+# Python dependencies layered on top of the Astro Runtime image (which already
+# provides Apache Airflow). Astro installs these at image build time.
+
+# --- Core runtime used inside DAG tasks + standalone scripts ---
+requests==2.31.0
+pandas==2.2.2
+pyarrow==16.1.0          # parquet engine for pandas
+
+# --- Optional Spark structure (imported lazily; not required to run the demo) ---
+# pyspark==3.5.1
+
+# NOTE: Apache Airflow itself is provided by the Astro Runtime base image and
+# must NOT be pinned here (Astro manages its version). See Dockerfile.
